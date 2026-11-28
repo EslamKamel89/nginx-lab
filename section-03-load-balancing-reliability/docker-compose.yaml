@@ -1,0 +1,48 @@
+x-api-common: &api-common
+  build:
+    context: ./app
+  depends_on:
+    redis:
+      condition: service_healthy
+services:
+  api-1:
+    <<: *api-common
+    environment:
+      INSTANCE_NAME: api-1
+      REDIS_URL: redis://redis:6379/0
+  api-2:
+    <<: *api-common
+    environment:
+      INSTANCE_NAME: api-2
+      REDIS_URL: redis://redis:6379/0
+  api-3:
+    <<: *api-common
+    environment:
+      INSTANCE_NAME: api-3
+      REDIS_URL: redis://redis:6379/0
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+      retries: 10
+
+  nginx:
+    image: nginx:stable
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api-1
+      - api-2
+      - api-3
+  loadtest:
+    build:
+      context: ./app
+    profiles:
+      - tools
+    environment:
+      TARGET_URL: http://nginx:80
+    command: ["python3", "loadtest.py"]
+    depends_on:
+      - nginx
