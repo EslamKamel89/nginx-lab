@@ -102,3 +102,14 @@ async def update_price(price: int):
         "price": price,
         "version": catalog_version,
     }
+
+
+@app.get("/account")
+async def account(request: Request, response: Response):
+    user = request.headers.get("X-Demo-User", "anonymous")
+    # response.headers["Cache-Control"] = "public, max-age=60"
+    response.headers["Cache-Control"] = "private, no-store"
+    return {
+        "user": user,
+        "balance": 1000 if user == "Eslam" else 50,
+    }
