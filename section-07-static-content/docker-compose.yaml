@@ -1,0 +1,17 @@
+services:
+  api:
+    build: ./app
+    volumes:
+      - ./app:/app
+  nginx:
+    image: nginx:stable
+    ports:
+      - "127.0.0.1:8000:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./static:/srv/www/static:ro
+      - api-cache:/var/cache/nginx
+    depends_on:
+      - api
+volumes:
+  api-cache:

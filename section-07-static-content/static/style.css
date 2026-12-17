@@ -1,0 +1,15 @@
+body {
+  font-family: system-ui, sans-serif;
+  background: orange;
+  padding: 40px;
+}
+
+button {
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+pre {
+  background: white;
+  padding: 20px;
+}
